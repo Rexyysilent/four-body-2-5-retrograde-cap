@@ -1,0 +1,10 @@
+Preconditioned residual <= [1.58287749952522396281116969929271236647813090588907340181e-26 +/- 4.75e-83]
+Contraction norm <= [5.17289954644867618535724754203914928830624658685661985577e-17 +/- 2.19e-74]
+Certified shooting box radius [1.00000000000000000000000000000000000000000000000000000000e-24 +/- 2.90e-83]
+Every pair stays farther apart than 0.3589.
+The binary centers turn through pi/3 per reflected arc; the labelled period is primitive.
+One-third index strictly inside -1.26697 -1.26694 | full-period index [1.767 +/- 2.98e-4]
+One-third index strictly inside -1.15832 -1.15829 | full-period index [1.921 +/- 2.54e-4]
+One-third index strictly inside -0.91622 -0.91619 | full-period index [1.980 +/- 5.60e-4]
+One-third index strictly inside 1.97862 1.97865 | full-period index [1.810 +/- 6.66e-4]
+PASS: existence, collision clearance, and reduced planar linear stability.

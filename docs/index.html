@@ -1,0 +1,897 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><meta name="color-scheme" content="light"><title>Retrograde double binary · Four-body orbit verifier</title>
+<style>
+:root{--paper:#f6f5ef;--ink:#1d302e;--muted:#566862;--border:#ccd3c7;--dark:#102b2d;--accent:#175e53;--mint:#b5e1c8;--mono:"IBM Plex Mono",Consolas,monospace;--sans:"Source Sans 3","Segoe UI",sans-serif;--serif:"STIX Two Text",Georgia,serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--sans)}main{max-width:1340px;margin:auto;padding:28px clamp(18px,4vw,66px) 48px}button,select,input{font:inherit}button,select{cursor:pointer;color:inherit}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #bc672b;outline-offset:3px}
+.mast,.section-line,.proofline,.playback,.labhead,.tools,.brand,.legend,.readout,.bottomline,.tabs,.facts{display:flex;align-items:center}.mast{border-bottom:1px solid var(--border);padding:0 0 16px;justify-content:space-between}.brand{gap:11px;font-weight:650;letter-spacing:.015em}.orbit-icon{width:25px;height:25px;border:1px solid var(--accent);border-radius:50%;position:relative;transform:rotate(-30deg)}.orbit-icon:before,.orbit-icon:after{content:"";position:absolute;inset:5px -3px;border:1px solid var(--accent);border-radius:50%}.orbit-icon:after{inset:6px 7px;background:var(--accent)}.mast small,.eyebrow,.status,.mono,.legend,.facts,.readout,table td,.formula{font-family:var(--mono);font-variant-numeric:tabular-nums}.mast small{color:var(--muted);font-size:11px;letter-spacing:.05em}
+h1,h2,h3,p{margin:0}h1{font:clamp(37px,4.4vw,66px)/1.08 var(--serif);letter-spacing:-.045em;margin:18px 0 8px}header p{color:var(--muted);font-size:16px}header{margin:24px 0}.eyebrow{color:var(--accent);text-transform:uppercase;letter-spacing:.12em;font-size:11px;font-weight:bold}.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(275px,.44fr);gap:18px;align-items:stretch}.plotbox{min-width:0;background:var(--dark);color:#e8f2e5;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}.labhead{padding:17px 21px 0;justify-content:space-between;gap:8px}.labhead h2,.checks h2{font:25px/1.15 var(--serif);letter-spacing:-.025em}.plotbox select,.plotbox button{background:#183a3b;color:#edf4ec;border:1px solid #54716b}.plotbox select{border-radius:5px;font-size:12px;padding:5px}.stage{position:relative;width:100%;min-height:clamp(295px,30vw,390px);height:clamp(295px,30vw,390px);flex:1}.stage canvas{width:100%;height:100%;position:absolute;inset:0}.labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}.bodylabel{position:absolute;font:600 11px var(--mono);text-shadow:0 1px 3px #03181a}.axis-label{position:absolute;font:10px var(--mono);color:#9bb5ad}.legend{gap:clamp(12px,3.5vw,30px);padding:0 20px 14px;justify-content:center;flex-wrap:wrap;color:#cfddd5;font-size:11px}.swatch{display:inline-block;width:8px;height:8px;border-radius:100%;margin-right:6px}.playback{gap:12px;min-height:58px;padding:10px 17px;border-top:1px solid #3c5552}.playback button{min-width:63px}.playback input{flex:1;min-width:25px;accent-color:#ade9cc;cursor:pointer}.readout{font-size:12px;white-space:nowrap}.checks{display:flex;flex-direction:column;background:#fffefa;border:1px solid var(--border);border-radius:12px;padding:21px}.section-line,.proofline,.bottomline{justify-content:space-between;gap:8px}.status{font-size:10px;letter-spacing:.03em;color:#145e48;background:#e1f0e4;padding:4px 7px;border-radius:4px}.status[data-kind=warn]{background:#ffedcc;color:#875013}.metrics{margin:16px 0;display:flex;flex-direction:column;flex:1;justify-content:center}.metrics>div{padding:10px 0;border-bottom:1px solid #dce1d7;display:flex;align-items:baseline;justify-content:space-between;gap:8px}.metrics dt{font-size:13px;color:var(--muted)}.metrics dd{margin:0;font:500 clamp(14px,1.25vw,18px) var(--mono)}.status-text{font-size:12px;color:var(--muted);line-height:1.45}.tools{align-items:stretch;flex-direction:column;gap:9px;margin-top:13px}.tools label{font-size:12px;display:flex;align-items:center;justify-content:space-between}.tools select{padding:5px 8px;background:transparent;border:1px solid var(--border);border-radius:4px}
+button{border:1px solid var(--border);border-radius:5px;font-weight:600;padding:6px 12px;background:#fffefa}button.primary{color:#f0f5eb;background:var(--accent);border-color:var(--accent);padding:9px}.primary:hover{background:#124d44}.primary:disabled{opacity:.65;cursor:wait}.facts{flex-wrap:wrap;gap:9px 27px;font-size:12px;color:var(--muted);margin-top:10px}
+.details{margin-top:24px}.tabs{border-bottom:1px solid var(--border);gap:24px;flex-wrap:wrap}.tabs button{border:0;background:transparent;padding:10px 0;border-radius:0;color:var(--muted);border-bottom:2px solid transparent}.tabs button[aria-selected=true]{color:var(--accent);border-color:var(--accent)}.panel{padding:18px 0}.panel[hidden]{display:none}.split{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(240px,1fr);gap:clamp(18px,4vw,58px)}table{width:100%;border-collapse:collapse;text-align:right;font-size:13px}th{color:var(--muted);font-weight:500}th,td{padding:7px 8px;border-bottom:1px solid #dce1d7}th:first-child,td:first-child{text-align:left}table td{font-size:12px}.panel h3{font:23px var(--serif);margin-bottom:7px}.panel p{color:var(--muted);font-size:14px;margin-bottom:8px}.panel a{color:var(--accent)}.formula{font-size:12px}.panel summary{cursor:pointer;color:var(--accent);font-weight:600}.panel details{margin-top:14px}.panel code{font-size:12px}.panel .proofcopy{max-width:92ch}.proofcopy p{margin:9px 0}.fine{font-size:12px;color:var(--muted)}.error{padding:8px;text-align:center;color:#ffd9b0}.marker{width:9px;height:9px;margin-right:6px;border-radius:50%;display:inline-block;border:1px solid #657269}
+@media(max-width:850px){.workspace{grid-template-columns:minmax(0,1.5fr) minmax(236px,1fr)}.checks{padding:15px}.labhead{padding:14px 14px 0}.readout{font-size:11px}.playback{gap:7px}.metrics dt{font-size:12px}.split{grid-template-columns:1fr 1fr}}
+@media(max-width:680px){main{padding-top:15px}.mast{padding-bottom:10px}header{margin:19px 0}.workspace,.split{grid-template-columns:1fr}.stage{height:320px;min-height:320px}.metrics{margin:10px 0}.metrics>div{padding:7px 0}.tools{flex-direction:row;align-items:center;justify-content:space-between}.tools label{gap:8px}.facts{gap:6px 12px}.tabs{gap:15px}.tabs button{font-size:13px}.details{margin-top:15px}.legend{gap:12px}.mast small{font-size:10px}.split{gap:18px}.checks h2{font-size:22px}.readout{font-size:10px}.playback select{max-width:56px}th,td{padding:6px 3px}table td{font-size:10px}}
+</style></head><body><main>
+<div class="mast"><div class="brand"><i class="orbit-icon" aria-hidden="true"></i> Four-body orbit verifier</div><small id="renderer">WEBGL</small></div>
+<header><div class="eyebrow">Planar Newtonian gravity</div><h1>Retrograde double binary</h1>
+<p>Two binaries orbit their common center. Inside them, A–B turns twice clockwise and C–D turns five times per period.</p>
+<div class="facts"><span>T = 2π</span><span>G = 1</span><span>Four distinct masses</span></div></header>
+<div class="workspace"><section class="plotbox" aria-label="Orbit viewer">
+<div class="labhead"><h2>Orbit plane</h2><select id="frame" aria-label="Reference frame"><option value="inertial">Inertial frame</option><option value="rotating">Rotating frame · ω = 1</option></select></div>
+<div class="stage" id="stage"><canvas id="sky" aria-label="Planar paths of bodies A, B, C and D"></canvas><div class="labels" id="labels"></div></div>
+<div class="legend" id="legend"></div>
+<div class="playback"><button id="play" aria-label="Pause playback">Pause</button><input id="phase" aria-label="Orbital phase" type="range" min="0" max="10000" value="0" step="1"><span class="readout" id="clock">0.000 T</span><select id="speed" aria-label="Playback speed"><option value=".5">½×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></div></section>
+<section class="checks"><div class="section-line"><h2>Live checks</h2><span class="status" id="status" role="status">Integrating</span></div>
+<dl class="metrics"><div><dt>Position return error</dt><dd id="position">…</dd></div><div><dt>Velocity return error</dt><dd id="velocity">…</dd></div><div><dt>Closest sampled pair</dt><dd id="distance">…</dd></div><div><dt>Max. relative energy drift</dt><dd id="drift">…</dd></div><div><dt>Elliptic mode pairs</dt><dd id="modes">…</dd></div></dl>
+<p class="status-text" id="runinfo">Integrating the four bodies and their variational equations from the embedded initial state.</p>
+<div class="tools"><label for="resolution">Steps per period <select id="resolution"><option value="1536">1,536</option><option selected value="6144">6,144</option><option value="12288">12,288</option></select></label>
+<button class="primary" id="verify">Run verification</button></div></section></div>
+<section class="details"><div class="tabs" role="tablist" aria-label="Orbit evidence">
+<button id="t-state" role="tab" aria-selected="true" aria-controls="state">Initial state</button><button id="t-floquet" role="tab" aria-selected="false" aria-controls="floquet">Floquet spectrum</button><button id="t-proof" role="tab" aria-selected="false" aria-controls="proof">Interval certificate</button></div>
+<div class="panel split" id="state" role="tabpanel" aria-labelledby="t-state"><div><table><thead><tr><th>Body</th><th>Mass</th><th>x</th><th>y</th><th>vₓ</th><th>vᵧ</th></tr></thead><tbody id="bodies"></tbody></table></div><div><h3>Starting configuration</h3><p>All four bodies start on the x-axis with vertical velocities. The table uses the inertial center-of-mass frame and rounds the coordinates for display.</p><button id="download">Download full orbit data</button></div></div>
+<div class="panel split" id="floquet" role="tabpanel" aria-labelledby="t-floquet" hidden><div><table><thead><tr><th>Mode</th><th>One-third index</th><th>Full-period multiplier pair</th></tr></thead><tbody id="spectrum"></tbody></table></div><div><h3>Planar transverse stability</h3><p>The browser integrates tangent vectors to T/3 and rotates the result back by 120°. Four real indices strictly between −2 and 2 give four elliptic pairs. Cubing their multipliers gives the full-period spectrum.</p><p class="formula" id="defect"></p></div></div>
+<div class="panel" id="proof" role="tabpanel" aria-labelledby="t-proof" hidden><div class="split"><div><h3>Certified lower bound</h3><p>Every pair remains more than <strong>0.3589</strong> length units apart throughout the exact orbit. The closest numerical approach is approximately <strong>0.372863300644</strong> between C and D.</p></div><div><h3>Reproduce the proof</h3><p>Install <code>python-flint==0.9.0</code> and run <code>python certify.py</code>. The checker uses 192-bit Arb ball arithmetic and stops if an inclusion or a sign test fails.</p><button id="get-proof">Download interval checker</button></div></div>
+<details><summary>Existence and stability argument</summary><div class="proofcopy">
+<p>Use relative vectors (B−A, D−C, C−A), which remove translation. At the initial time their vertical coordinates and horizontal velocities vanish. Let F advance by π/3 and rotate the result by −π/3. Impose the same six zero conditions at the endpoint. Reflection across the x-axis combined with time reversal defines an involution S with SFS = F⁻¹. If both endpoints are fixed by S, then F² fixes the initial point. After three such arcs of length 2π/3, the accumulated rotation is 2π. Each labelled body and its velocity return in the inertial frame.</p>
+<p>The checker encloses the state and derivative on 128 time steps across the first π/3 arc, using order-32 Taylor polynomials, interval remainders and acceleration tubes. A preconditioned contraction maps a six-dimensional box of radius 10⁻²⁴ strictly inside itself. Its unique zero gives the symmetric orbit. Reflections and rotations preserve all pair distances, extending the clearance bound to the entire period. The vector between the binary centers stays in the right half-plane and turns strictly counterclockwise along the first arc. It advances by π/3 there and makes one full turn over all six arcs, establishing the primitive labelled period.</p>
+<p>Write B = DF at the initial point. The derivative of the one-third relative return is S B⁻¹ S B. Time and rotation generate two independent commuting Hamiltonian directions. Their span is isotropic, and the return fixes it pointwise. Symplectic duality gives two more neutral factors on the dual quotient. Removing these four unit factors leaves an eight-dimensional symplectic quotient fixing energy and angular momentum.</p>
+<p>For each reciprocal pair on that quotient set s = λ + 1/λ. Traces of the first four powers determine a real quartic in s. Interval sign changes isolate one root in each of (−1.26697, −1.26694), (−1.15832, −1.15829), (−0.91622, −0.91619) and (1.97862, 1.97865). The four roots are distinct and interior to (−2, 2), so all eight reduced eigenvalues are simple and have unit modulus. The four full-period indices s³ − 3s also have disjoint enclosures strictly inside (−2, 2). The reduced full-period return has bounded iterates.</p></div></details>
+<details><summary>Browser checks and tolerances</summary><p class="proofcopy">The independent browser calculation uses classical fourth-order Runge–Kutta and unsoftened pair forces. Return errors are maximum Euclidean errors over labelled bodies. The browser checks both return errors and relative-return closure below 10⁻⁶, relative energy drift and symplectic defect below 10⁻⁷, sampled clearance above 0.3589, and four distinct elliptic indices. The interval checker supplies the continuous-time proof.</p></details></div></section>
+</main><script id="data" type="application/json">{
+  "name": "Retrograde double binary",
+  "model": "Planar Newtonian point masses, G = 1, inertial center-of-mass frame",
+  "masses": [
+    1.0,
+    0.2,
+    1.3,
+    0.1
+  ],
+  "labels": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "period_exact": "2*pi",
+  "period": 6.283185307179586,
+  "bodies": [
+    {
+      "label": "A",
+      "mass": 1.0,
+      "x": -0.8489694159959238,
+      "y": 0.0,
+      "vx": 0.0,
+      "vy": -0.49559842047558383
+    },
+    {
+      "label": "B",
+      "mass": 0.2,
+      "x": -0.24180106917665525,
+      "y": 0.0,
+      "vx": 0.0,
+      "vy": -2.0341594153258256
+    },
+    {
+      "label": "C",
+      "mass": 1.3,
+      "x": 0.6136903545395562,
+      "y": 0.0,
+      "vx": 0.0,
+      "vy": 0.7821027124709179
+    },
+    {
+      "label": "D",
+      "mass": 0.1,
+      "x": 0.9953216892983173,
+      "y": 0.0,
+      "vx": 0.0,
+      "vy": -1.143032226714444
+    }
+  ],
+  "shooting_coordinates": [
+    "x_B-x_A",
+    "x_D-x_C",
+    "x_C-x_A",
+    "vy_B-vy_A",
+    "vy_D-vy_C",
+    "vy_C-vy_A"
+  ],
+  "shooting_center": [
+    "0.60716834681926852050810283661258578308",
+    "0.38163133475876106285480503692748020938",
+    "1.4626597705354800190934163744437742977",
+    "-1.5385609948502416776515018931743888753",
+    "-1.9251349391853619048532718643703623899",
+    "1.2777011329465017335896025016230125388"
+  ],
+  "certified_coordinate_radius": "1e-24",
+  "strict_pair_clearance_lower_bound": 0.3589,
+  "full_period_pair_minima": [
+    {
+      "pair": "AB",
+      "distance": 0.6071683468192686,
+      "one_time": 0.0
+    },
+    {
+      "pair": "AC",
+      "distance": 1.2506758716027098,
+      "one_time": 3.1415926535897927
+    },
+    {
+      "pair": "AD",
+      "distance": 1.0314223040739854,
+      "one_time": 5.727859309278514
+    },
+    {
+      "pair": "BC",
+      "distance": 0.8554914237162109,
+      "one_time": 2.0943951023931953
+    },
+    {
+      "pair": "BD",
+      "distance": 0.9902629056840809,
+      "one_time": 1.7358452754570695
+    },
+    {
+      "pair": "CD",
+      "distance": 0.3728633006443171,
+      "one_time": 5.75562310656009
+    }
+  ],
+  "initial_energy": -0.9336289137634228,
+  "initial_angular_momentum": 1.0293113673917977,
+  "winding_per_period": {
+    "AB": -1.9999999999999958,
+    "CD": -5.0000000000000115,
+    "binary_centers": 0.9999999999999997
+  },
+  "dop853_runs": [
+    {
+      "rtol": 2e-12,
+      "atol": 6.666666666666667e-14,
+      "position_closure": 6.795218023792356e-13,
+      "velocity_closure": 3.342069868797399e-12,
+      "nontrivial_multipliers_upper_half_plane": [
+        [
+          0.9897625775674099,
+          0.14272364922126834
+        ],
+        [
+          0.9604266196333018,
+          0.2785331367934914
+        ],
+        [
+          0.9052105271065825,
+          0.42496341204939214
+        ],
+        [
+          0.8835885895122412,
+          0.46826403287443974
+        ]
+      ],
+      "max_radial_error": 1.7380874517414213e-11
+    },
+    {
+      "rtol": 2.3e-14,
+      "atol": 7.666666666666667e-16,
+      "position_closure": 2.58635691224228e-14,
+      "velocity_closure": 1.268531835156629e-13,
+      "nontrivial_multipliers_upper_half_plane": [
+        [
+          0.9897625775674992,
+          0.14272364922124284
+        ],
+        [
+          0.9604266196396163,
+          0.27853313678532726
+        ],
+        [
+          0.9052105271402628,
+          0.42496341202432014
+        ],
+        [
+          0.8835885895122739,
+          0.4682640328743003
+        ]
+      ],
+      "max_radial_error": 2.4522606167920458e-12
+    }
+  ],
+  "stability_convention": "Eight-dimensional planar transverse quotient at fixed energy and angular momentum, with center-of-mass, rotation and time symmetries removed.",
+  "certificate": {
+    "software": "python-flint 0.9.0 / Arb",
+    "precision_bits": 192,
+    "order": 32,
+    "steps_per_pi_over_3": 128,
+    "outer_winding": 1,
+    "inner_windings": {
+      "AB": -2,
+      "CD": -5
+    },
+    "primitive_period": "2*pi",
+    "preconditioned_residual_upper_bound": 1.59e-26,
+    "contraction_norm_upper_bound": 5.18e-17,
+    "one_third_stability_index_intervals": [
+      [
+        -1.26697,
+        -1.26694
+      ],
+      [
+        -1.15832,
+        -1.15829
+      ],
+      [
+        -0.91622,
+        -0.91619
+      ],
+      [
+        1.97862,
+        1.97865
+      ]
+    ]
+  }
+}
+</script><script id="solver" type="text/plain">// Integrated in an isolated browser worker. All orbit and tangent calculations use Float64.
+"use strict";
+const labels = "ABCD";
+const pairs = [[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]];
+const period = 2*Math.PI;
+const geometry = [[0,0,0],[1,0,0],[0,0,1],[0,1,1]];
+const zeros = n => new Float64Array(n);
+const matrix = n => Array.from({length:n}, () => zeros(n));
+
+function product(a,b) {
+  const p=matrix(a.length);
+  for(let i=0;i<p.length;i++) for(let k=0;k<p.length;k++) {
+    for(let j=0;j<p.length;j++) p[i][j]+=a[i][k]*b[k][j];
+  }
+  return p;
+}
+function transpose(a) { return a.map((row,i)=>row.map((_,j)=>a[j][i])); }
+function trace(a) {return a.reduce((s,row,i)=>s+row[i],0);}
+
+function initial(data) {
+  const state=zeros(16+16*12);
+  for(let i=0;i<4;i++){
+    const b=data.bodies[i];
+    state.set([b.x,b.y],2*i);
+    state.set([b.vx,b.vy],8+2*i);
+    for(let j=0;j<3;j++) for(let axis=0;axis<2;axis++) for(const offset of [0,8]){
+      const row=2*i+axis+offset, col=2*j+axis+(offset===0?0:6);
+      state[16+12*row+col]=geometry[i][j];
+    }
+  }
+  return state;
+}
+
+function derivative(z,d,m,tangent){
+  d.fill(0);
+  d.set(z.subarray(8,16),0);
+  if(tangent) d.set(z.subarray(16+8*12),16);
+  for(const [i,j] of pairs) {
+    const a=2*i, b=2*j, x=z[b]-z[a], y=z[b+1]-z[a+1];
+    const square=x*x+y*y, cube=1/(square*Math.sqrt(square));
+    d[8+a]+=m[j]*x*cube; d[9+a]+=m[j]*y*cube;
+    d[8+b]-=m[i]*x*cube; d[9+b]-=m[i]*y*cube;
+    if(!tangent) continue;
+    const xx=cube*(1-3*x*x/square), yy=cube*(1-3*y*y/square), xy=-3*cube*x*y/square;
+    for(let k=0;k<12;k++){
+      const ia=16+12*a+k, ib=16+12*b+k;
+      const dx=z[ib]-z[ia], dy=z[ib+12]-z[ia+12];
+      const fx=xx*dx+xy*dy, fy=xy*dx+yy*dy;
+      d[ia+96]+=m[j]*fx; d[ia+108]+=m[j]*fy;
+      d[ib+96]-=m[i]*fx; d[ib+108]-=m[i]*fy;
+    }
+  }
+}
+
+function rk4(state,m,h,tangent) {
+  const [a,b,c,d,tmp]=Array.from({length:5},()=>zeros(state.length));
+  function stage(slope,scale,next){
+    for(let i=0;i<state.length;i++) tmp[i]=state[i]+scale*slope[i];
+    derivative(tmp,next,m,tangent);
+  }
+  return function step(){
+    derivative(state,a,m,tangent);
+    stage(a,h/2,b); stage(b,h/2,c); stage(c,h,d);
+    for(let i=0;i<state.length;i++) state[i]+=h*(a[i]+2*b[i]+2*c[i]+d[i])/6;
+  };
+}
+
+function evalPoly(coeff,x){ return coeff.reduce((v,c)=>v*x+c,0); }
+// Partition at the derivative's roots, so each open interval is monotone.
+function simpleRoots(coeff,lo,hi){
+  const degree=coeff.length-1;
+  if(degree===1){
+    const root=-coeff[1]/coeff[0];
+    return lo<root && root<hi?[root]:[];
+  }
+  const cuts=[lo,...simpleRoots(coeff.slice(0,-1).map((c,i)=>c*(degree-i)),lo,hi),hi];
+  const found=[];
+  for(let j=1;j<cuts.length;j++){
+    let l=cuts[j-1], r=cuts[j], fl=evalPoly(coeff,l);
+    if(fl*evalPoly(coeff,r)>=0) continue;
+    for(let k=0;k<54;k++){
+      const mid=(l+r)/2, fm=evalPoly(coeff,mid);
+      if(fm===0){l=r=mid;break;}
+      if(fl*fm<0) r=mid;
+      else {l=mid;fl=fm;}
+    }
+    found.push((l+r)/2);
+  }
+  return found;
+}
+
+function relativeModes(z,m){
+  const a=matrix(12), identities=[[0,1],[2,3],[0,2]];
+  const c=Math.cos(period/3), s=Math.sin(period/3);
+  for(let i=0;i<3;i++) for(const shift of [0,8]) for(let k=0;k<12;k++){
+    const [from,to]=identities[i];
+    const value=(j,axis)=>z[16+12*(shift+2*j+axis)+k];
+    const x=value(to,0)-value(from,0), y=value(to,1)-value(from,1);
+    const row=2*i+(shift===0?0:6);
+    a[row][k]=c*x+s*y; a[row+1][k]=-s*x+c*y;
+  }
+  const massSum=m.reduce((x,y)=>x+y), omega=matrix(12);
+  const mean=[0,1,2].map(k=>geometry.reduce((v,b,i)=>v+m[i]*b[k],0)/massSum);
+  for(let i=0;i<6;i++) for(let j=i%2;j<6;j+=2){
+    const k=i>>1, l=j>>1;
+    const weight=m.reduce((v,mass,id)=>v+mass*(geometry[id][k]-mean[k])*(geometry[id][l]-mean[l]),0);
+    omega[i][6+j]=weight; omega[6+j][i]=-weight;
+  }
+  const test=product(transpose(a),product(omega,a));
+  const symplecticError=Math.max(...test.map((row,i)=>Math.max(...row.map((v,j)=>Math.abs(v-omega[i][j])))));
+  let p=a;
+  const t=[];
+  for(let k=1;k<=4;k++){
+    t.push(trace(p)-4);
+    if(k<4) p=product(p,a);
+  }
+  const sums=[t[0],t[1]+8,t[2]+3*t[0],t[3]+4*(t[1]+8)-8];
+  const coeff=[1];
+  for(let k=1;k<=4;k++){
+    let v=0;
+    for(let j=1;j<=k;j++) v+=coeff[k-j]*sums[j-1];
+    coeff.push(-v/k);
+  }
+  const roots=simpleRoots(coeff,-2,2);
+  const modes=roots.map(index=>{
+    const angle=3*Math.acos(index/2);
+    return {index,real:Math.cos(angle),imag:Math.abs(Math.sin(angle))};
+  }).sort((a,b)=>b.real-a.real);
+  return {modes,symplecticError};
+}
+
+function measure(z,m){
+  let energy=0, distance=Infinity, pair="";
+  for(let i=0;i<4;i++) energy+=m[i]*(z[8+2*i]**2+z[9+2*i]**2)/2;
+  for(const [i,j] of pairs){
+    const d=Math.hypot(z[2*i]-z[2*j],z[2*i+1]-z[2*j+1]);
+    energy-=m[i]*m[j]/d;
+    if(d<distance){distance=d;pair=labels[i]+labels[j];}
+  }
+  return {energy,distance,pair};
+}
+
+function run(data,n){
+  const m=data.masses, start=initial(data), h=period/n;
+  let z=start.slice(), step=rk4(z,m,h,true), spectrum;
+  const count=1536, stride=n/count, path=zeros(8*(count+1));
+  let distance=Infinity,pair="",maxDrift=0,relativeClosure=0;
+  const e0=measure(z,m).energy;
+  for(let k=0;k<=n;k++){
+    if(k%stride===0) path.set(z.subarray(0,8),8*(k/stride));
+    const stat=measure(z,m);
+    maxDrift=Math.max(maxDrift,Math.abs((stat.energy-e0)/e0));
+    if(stat.distance<distance){distance=stat.distance;pair=stat.pair;}
+    if(k===n/3){
+      const c=Math.cos(period/3),s=Math.sin(period/3);
+      for(let j=0;j<16;j+=2){
+        relativeClosure=Math.max(relativeClosure,Math.hypot(c*z[j]+s*z[j+1]-start[j],-s*z[j]+c*z[j+1]-start[j+1]));
+      }
+      spectrum=relativeModes(z,m);
+      z=z.slice(0,16);step=rk4(z,m,h,false);
+    }
+    if(k<n) step();
+  }
+  const closure=offset=>Math.max(...[0,1,2,3].map(i=>Math.hypot(z[offset+2*i]-start[offset+2*i],z[offset+2*i+1]-start[offset+2*i+1])));
+  return {path,count,steps:n,distance,pair,maxDrift,position:closure(0),velocity:closure(8),relativeClosure,...spectrum};
+}
+
+self.onmessage=event=>{
+  try{
+    const result=run(event.data.data,event.data.n);
+    self.postMessage(result,[result.path.buffer]);
+  } catch(err){self.postMessage({error:err.message});}
+};
+</script><script id="certificate" type="text/plain">"""Reproduce the four-body orbit certificate with Python 3 and python-flint 0.9.0.
+
+Run: python certify.py
+All inclusion and sign tests use Arb real balls. The console also reports
+ball enclosures for the preconditioned residual and contraction factor.
+Python assertions must be active. The input decimals specify exact real
+numbers; Arb encloses them on conversion.
+
+The six free coordinates are the x components, then the y velocities, of
+(B-A, D-C, C-A). The remaining six coordinates vanish at t=0. F advances
+by pi/3 and rotates back by pi/3. The six shooting conditions put the endpoint
+in the fixed set of S, x-axis reflection combined with time reversal. Since
+S F S = inverse(F), the exact shooting root is fixed by F^2. Its physical
+orbit closes after three successive rotations by 2*pi/3. The center-of-mass
+position and velocity are taken to be zero. Isometries extend all separation
+bounds from the first arc to the full orbit.
+
+On the 12-dimensional translation-reduced space the relative return F^2
+is symplectic in the pulled-back Cartesian symplectic form. It preserves
+energy and angular momentum. Their Hamiltonian vector fields commute, are
+independent here, and are fixed by the derivative at the orbit. The span K
+is isotropic. The induced action on the quotient by the symplectic orthogonal
+of K is dual to the inverse action on K, hence also the identity. Removing
+these two copies of the identity leaves the symplectic transverse return on
+K-perp/K of dimension eight. At the root its one-third-period derivative is
+S B^{-1} S B before transverse reduction, where B = DF. The quartic sign
+checks show that the eight transverse multipliers are simple and lie on the
+unit circle. Its third power, the full-period reduced derivative, has bounded
+iterates. All stability claims concern planar perturbations.
+"""
+from flint import arb, arb_mat, arb_series, ctx
+
+ctx.prec = 192
+ORDER = 32
+STEPS = 128
+ctx.cap = ORDER + 3
+A = arb
+M = arb_mat
+S = arb_series
+MASS = list(map(A, ["1", "0.2", "1.3", "0.1"]))
+ANGLE = A.pi() / 3
+H = ANGLE / STEPS
+TIME = A("0.5", "0.5") * H
+ID = M([[int(i == j) for j in range(12)] for i in range(12)])
+# q = (B-A, D-C, C-A). Reconstruct the four positions relative to A.
+BODY = [(0, 0, 0), (1, 0, 0), (0, 0, 1), (0, 1, 1)]
+PAIRS = []
+for i in range(4):
+    for j in range(i + 1, 4):
+        d = [b-a for a, b in zip(BODY[i], BODY[j])]
+        force = [A(0) for _ in MASS]
+        force[i], force[j] = MASS[j], -MASS[i]
+        weights = [force[1]-force[0], force[3]-force[2], force[2]-force[0]]
+        PAIRS.append((d, weights))
+
+
+def distances(q):
+    for d, weights in PAIRS:
+        x, y = [sum(d[i]*q[2*i+k] for i in range(3) if d[i]) for k in range(2)]
+        yield x, y, d, weights
+
+
+def field(q, series=False, hessian=False):
+    zero = S([]) if series else A(0)
+    acceleration = [zero]*6
+    jac = [[zero]*6 for _ in range(6)] if hessian else None
+    for x, y, d, weights in distances(q):
+        inv = (x*x+y*y).rsqrt()
+        cube = inv**3
+        fx, fy = x*cube, y*cube
+        if hessian:
+            five = 3*cube*inv**2
+            xx, xy, yy = cube-five*x*x, -five*x*y, cube-five*y*y
+        for i, w in enumerate(weights):
+            if w.is_zero():
+                continue
+            ii = 2*i
+            acceleration[ii] += w*fx
+            acceleration[ii+1] += w*fy
+            if hessian:
+                for j, k in enumerate(d):
+                    if k:
+                        jj, c = 2*j, k*w
+                        jac[ii][jj] += c*xx
+                        jac[ii][jj+1] += c*xy
+                        jac[ii+1][jj] += c*xy
+                        jac[ii+1][jj+1] += c*yy
+    return acceleration, jac
+
+
+def coefficients(q, v, order, variational):
+    # Picard iteration in the time-series ring. Double integration gains two
+    # exact coefficients per pass. The coefficients enclose all initial data.
+    base = [S([x, u], prec=order+1) for x, u in zip(q, v)]
+    series = base
+    for degree in range(3, order+3, 2):
+        precision = min(degree, order+1)
+        short = [S(x.coeffs()[:precision-2], prec=precision-2) for x in series]
+        acceleration, _ = field(short, series=True)
+        series = [b + f.integral().integral() for b, f in zip(base, acceleration)]
+    if not variational:
+        return series, None
+    _, jac = field(series, series=True, hessian=True)
+    mats = [M([[p[k] for p in row] for row in jac]) for k in range(order-1)]
+    # Q maps initial positions and velocities to positions. Q' maps them to velocities.
+    qmat = [M(ID.tolist()[:6]), M(ID.tolist()[6:])]
+    for k in range(order-1):
+        total = mats[0]*qmat[k]
+        for j in range(1, k+1):
+            total += mats[j]*qmat[k-j]
+        qmat.append(total / ((k+1)*(k+2)))
+    return series, qmat
+
+
+def tube(q, v, variational):
+    # A first-exit argument: if |q''| < 128 throughout this box,
+    # integrating twice keeps the solution inside for the entire step.
+    broad = [a + TIME*b + A(0, 1)*64*H**2 for a, b in zip(q, v)]
+    acc, jac = field(broad, hessian=variational)
+    assert all(abs(x) < 128 for x in acc), "acceleration tube"
+    speed = [u + TIME*f for u, f in zip(v, acc)]
+    # The vector from the AB barycenter to the CD barycenter stays in the
+    # right half-plane and turns strictly counterclockwise on this arc.
+    def centers(z, axis):
+        return (z[4+axis] + MASS[3]/(MASS[2]+MASS[3])*z[2+axis]
+                - MASS[1]/(MASS[0]+MASS[1])*z[axis])
+    x, y = centers(broad, 0), centers(broad, 1)
+    assert x > 0 and x*centers(speed, 1)-y*centers(speed, 0) > 0, "outer winding"
+    lower = min((x*x+y*y).sqrt().lower() for x, y, _, _ in distances(broad))
+    assert lower > 0, "pair clearance"
+    if not variational:
+        return broad, speed, lower, None
+    # In variables (dq,dv/8), Gronwall gives ||Phi(t)-I||inf <= exp(Lh)-1.
+    bound = max(sum(abs(x).upper() for x in row).upper() for row in jac)
+    lipschitz = max(A(8), (bound/8).upper())
+    error = A(0, ((H*lipschitz).exp()-1).upper())
+    scale = [1]*6+[8]*6
+    phi_box = M([[ID[i,j]+error*scale[i]/scale[j] for j in range(12)] for i in range(12)])
+    return broad, speed, lower, phi_box
+
+
+def horner(coeffs):
+    val = coeffs[-1]
+    for c in reversed(coeffs[:-1]):
+        val = c + H*val
+    return val
+
+
+def integrate(u, variational=True, steps=None):
+    q, v = [], []
+    for i in range(3):
+        q.extend([u[i], A(0)])
+        v.extend([A(0), u[3+i]])
+    phi = ID
+    clearance = A(100)
+    inner_angles = [A(0), A(0)]
+    for step in range(STEPS if steps is None else steps):
+        broad, speed, lower, phi_box = tube(q, v, variational)
+        for binary in range(2):
+            x, y = broad[2*binary:2*binary+2]
+            vx, vy = speed[2*binary:2*binary+2]
+            inner_angles[binary] += H*(x*vy-y*vx)/(x*x+y*y)
+        clearance = min(clearance, lower)
+        main, slopes = coefficients(q, v, ORDER, variational)
+        wide, tails = coefficients(broad, speed, ORDER+1, variational)
+        k = ORDER+1
+        q = [horner([s[j] for j in range(ORDER+1)]+[r[k]]) for s,r in zip(main,wide)]
+        v = [horner([j*s[j] for j in range(1, ORDER+1)]+[k*r[k]]) for s,r in zip(main,wide)]
+        if variational:
+            # At the intermediate Taylor-remainder time the tangent matrix
+            # starts from Phi(t), enclosed by phi_box, instead of the identity.
+            remainder = tails[k]*phi_box
+            pos = horner(slopes+[remainder])
+            vel = horner([j*slopes[j] for j in range(1,k)]+[k*remainder])
+            phi = M(pos.tolist()+vel.tolist())*phi
+    if steps is None:
+        # Rotation and reversed reflection repeat each signed angle increment.
+        # For the exact closed collisionless orbit each winding is an integer.
+        for angle, winding in zip(inner_angles, [-2, -5]):
+            assert abs(angle/ANGLE-winding) < A("0.75"), "binary winding isolation"
+    return M([[x] for x in q+v]), phi, clearance
+
+
+def rotation():
+    c, s = ANGLE.cos(), ANGLE.sin()
+    rot = M(12,12)
+    for i in range(0,12,2):
+        rot[i,i], rot[i,i+1], rot[i+1,i], rot[i+1,i+1] = c,s,-s,c
+    return rot
+
+
+FREE = [0,2,4,7,9,11]
+END = [1,3,5,6,8,10]
+
+
+def shooting(u, variational):
+    y, phi, clearance = integrate(u, variational)
+    rot = rotation()
+    y = rot*y
+    f = M([[y[i,0]] for i in END])
+    b = rot*phi
+    jac = M([[b[i,j] for j in FREE] for i in END])
+    return f, jac, b, clearance
+
+
+CENTER = [
+    "0.60716834681926852050810283661258578308",
+    "0.38163133475876106285480503692748020938",
+    "1.4626597705354800190934163744437742977",
+    "-1.5385609948502416776515018931743888753",
+    "-1.9251349391853619048532718643703623899",
+    "1.2777011329465017335896025016230125388",
+]
+RADIUS = A("1e-24")
+
+
+def stability(b):
+    reflection = M([[(-1 if i in END else 1)*ID[i,j] for j in range(12)] for i in range(12)])
+    a = reflection*b.inv()*reflection*b
+    power = a
+    trace = []
+    for k in range(1, 5):
+        trace.append(power.trace()-4)
+        if k < 4:
+            power = power*a
+    # s = lambda + 1/lambda. Remove the four symmetry multipliers at +1.
+    p1 = trace[0]
+    p2 = trace[1]+8
+    p3 = trace[2]+3*p1
+    p4 = trace[3]+4*p2-8
+    sums = [p1,p2,p3,p4]
+    coeff = [A(1)]
+    for k in range(1, 5):
+        coeff.append(-sum(coeff[k-j]*sums[j-1] for j in range(1,k+1))/k)
+    def polynomial(s):
+        value = coeff[0]
+        for c in coeff[1:]:
+            value = value*s+c
+        return value
+    intervals = [
+        ("-1.26697","-1.26694"), ("-1.15832","-1.15829"),
+        ("-0.91622","-0.91619"), ("1.97862","1.97865"),
+    ]
+    full_period_indices = []
+    for left,right in intervals:
+        lo,hi = map(A, (left,right))
+        assert polynomial(lo)*polynomial(hi) < 0, "stability-index isolation"
+        root = lo.union(hi)
+        full_index = root**3 - 3*root
+        assert full_index > -2 and full_index < 2, "full-period ellipticity"
+        assert all(not other.overlaps(full_index) for other in full_period_indices), "full-period separation"
+        full_period_indices.append(full_index)
+        print("One-third index strictly inside", left, right, "| full-period index", full_index)
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("Run without -O to enable inclusion checks.")
+    u = list(map(A, CENTER))
+    box = [x+A(0,RADIUS) for x in u]
+    # The physical velocities cannot be a single angular rate times Jq.
+    assert not (box[3]*box[1]-box[4]*box[0]).contains(0), "independence of time and rotation"
+    f, _, _, _ = shooting(u, False)
+    _, jac, b, clearance = shooting(box, True)
+    inverse = jac.mid().inv()
+    defect = M([[int(i==j) for j in range(6)] for i in range(6)]) - inverse*jac
+    contraction = max(sum(abs(defect[i,j]).upper() for j in range(6)).upper() for i in range(6))
+    residual = max(abs(x).upper() for x in (inverse*f).entries())
+    assert contraction < 1 and residual+contraction*RADIUS < RADIUS, "fixed-point inclusion"
+    print("Preconditioned residual <=", residual)
+    print("Contraction norm <=", contraction)
+    print("Certified shooting box radius", RADIUS)
+    assert clearance > A("0.3589")
+    print("Every pair stays farther apart than 0.3589.")
+    print("The binary centers turn through pi/3 per reflected arc; the labelled period is primitive.")
+    stability(b)
+    print("PASS: existence, collision clearance, and reduced planar linear stability.")
+
+</script><script>"use strict";
+const byId=id=>document.getElementById(id);
+const data=JSON.parse(byId("data").textContent);
+const colors=["#79e3c1","#ffb975","#a1c7ff","#deb0fb"];
+const rgbs=colors.map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255));
+const stage=byId("stage"), overlay=byId("labels");
+let canvas=byId("sky"), gl, ctx2d, program, buffer, coord, color, units, size, mode, head;
+let result=null, paths=[], strips=[], lines=[], bodyLabels=[];
+let phase=0, playing=!matchMedia("(prefers-reduced-motion: reduce)").matches, last=0;
+let width=1,height=1,scale=1,ratio=1,dirty=true,activeWorker=null;
+
+function shader(type,source){
+  const s=gl.createShader(type);
+  gl.shaderSource(s,source);gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
+  return s;
+}
+
+function setupRenderer(){
+  try{
+    gl=canvas.getContext("webgl",{alpha:false,antialias:true});
+    if(!gl) throw Error("WebGL unavailable");
+    const vs=shader(gl.VERTEX_SHADER,
+      "attribute vec3 coord; uniform vec2 units; uniform float size; varying float p; void main(){gl_Position=vec4(coord.xy*units,0.,1.);gl_PointSize=size;p=coord.z;}");
+    const fs=shader(gl.FRAGMENT_SHADER,
+      "precision mediump float; uniform vec3 ink; uniform float head; uniform int mode; varying float p; void main(){float a=1.;vec3 c=ink;if(mode==1){float age=fract(head-p+1.);a=.72+.28*exp(-9.*age);}if(mode==2){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;a=1.-smoothstep(.83,1.,d);c=mix(ink*.50,ink,1.-smoothstep(.60,.78,d));}gl_FragColor=vec4(c,a);}");
+    program=gl.createProgram();
+    gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);
+    if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+    gl.useProgram(program);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+    buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+    coord=gl.getAttribLocation(program,"coord");gl.enableVertexAttribArray(coord);gl.vertexAttribPointer(coord,3,gl.FLOAT,false,0,0);
+    [color,units,size,mode,head]=["ink","units","size","mode","head"].map(k=>gl.getUniformLocation(program,k));
+    byId("renderer").textContent="WEBGL · 2D";
+  }catch{
+    gl=null;
+    // A canvas can bind only one rendering context. Keep the orbit usable if
+    // the device lacks WebGL or the driver rejects the shaders.
+    const copy=canvas.cloneNode(false);canvas.replaceWith(copy);canvas=copy;
+    ctx2d=canvas.getContext("2d");byId("renderer").textContent="CANVAS 2D FALLBACK";
+  }
+}
+
+function fit(){
+  width=stage.clientWidth;height=stage.clientHeight;
+  ratio=Math.min(devicePixelRatio||1,2);
+  canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);
+  const outerRadius=Math.max(1,...paths.map(path=>{
+    let r=0;for(let k=0;k<path.length;k+=3) r=Math.max(r,Math.hypot(path[k],path[k+1]));return r;
+  }));
+  scale=Math.min(width/(2*outerRadius+.55),height/(2*outerRadius+.36));
+  if(gl)gl.viewport(0,0,canvas.width,canvas.height);
+  overlay.replaceChildren();
+  const tick=(x,y,label)=>{
+    const node=document.createElement("span");node.className="axis-label";node.textContent=label;
+    node.style.left=(width/2+x*scale+4)+"px";node.style.top=(height/2-y*scale+2)+"px";overlay.append(node);
+  };
+  lines=[];
+  for(let k=-Math.ceil(width/(2*scale));k<=width/(2*scale);k+=.5){
+    lines.push({p:new Float32Array([k,-height/scale,0,k,height/scale,0]),axis:k===0});
+    if(Number.isInteger(k)&&k!==0&&Math.abs(k)*scale<width/2-25)tick(k,0,String(k));
+  }
+  for(let k=-Math.ceil(height/(2*scale));k<=height/(2*scale);k+=.5){
+    lines.push({p:new Float32Array([-width/scale,k,0,width/scale,k,0]),axis:k===0});
+    if(Number.isInteger(k)&&k!==0&&Math.abs(k)*scale<height/2-10)tick(0,k,String(k));
+  }
+  tick(0,0,"0");tick((width/2-23)/scale,0,"x");tick(0,(height/2-7)/scale,"y");
+  bodyLabels=data.labels.map((name,i)=>{
+    const el=document.createElement("span");el.className="bodylabel";el.style.color=colors[i];el.textContent=name;overlay.append(el);return el;
+  });
+  strips=paths.map(ribbon);
+  dirty=true;
+}
+
+function ribbon(path){
+  // A triangle strip keeps trajectory widths constant across WebGL drivers.
+  const points=path.length/3, tri=new Float32Array(points*6);
+  for(let k=0;k<points;k++){
+    const previous=k===0?points-2:k-1, next=k===points-1?1:k+1;
+    const dx=path[3*next]-path[3*previous],dy=path[3*next+1]-path[3*previous+1];
+    const factor=1.05/(scale*Math.max(1e-12,Math.hypot(dx,dy)));
+    tri.set([path[3*k]-dy*factor,path[3*k+1]+dx*factor,path[3*k+2],
+             path[3*k]+dy*factor,path[3*k+1]-dx*factor,path[3*k+2]],6*k);
+  }
+  return tri;
+}
+
+function makePaths(){
+  if(!result)return;
+  const n=result.count, rotating=byId("frame").value==="rotating";
+  paths=data.labels.map((_,b)=>{
+    const out=new Float32Array((n+1)*3);
+    for(let i=0;i<=n;i++){
+      const angle=rotating?-2*Math.PI*i/n:0,c=Math.cos(angle),s=Math.sin(angle);
+      const x=result.path[8*i+2*b],y=result.path[8*i+2*b+1];
+      out.set([c*x-s*y,s*x+c*y,i/n],3*i);
+    }
+    return out;
+  });
+  fit();
+}
+
+function drawGL(points,style,type,tint,diameter=1){
+  gl.bufferData(gl.ARRAY_BUFFER,points,gl.STREAM_DRAW);
+  gl.uniform3fv(color,tint);gl.uniform1i(mode,style);gl.uniform1f(size,diameter*ratio);
+  gl.drawArrays(type,0,points.length/3);
+}
+function draw2D(points,stroke,widthPx){
+  ctx2d.beginPath();ctx2d.strokeStyle=stroke;ctx2d.lineWidth=widthPx;
+  for(let k=0;k<points.length;k+=3){
+    const x=width/2+points[k]*scale,y=height/2-points[k+1]*scale;
+    if(k===0)ctx2d.moveTo(x,y);else ctx2d.lineTo(x,y);
+  }
+  ctx2d.stroke();
+}
+function draw(){
+  if(gl){
+    gl.clearColor(16/255,43/255,45/255,1);gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform2f(units,2*scale/width,2*scale/height);gl.uniform1f(head,phase);
+    for(const line of lines)drawGL(line.p,0,gl.LINES,line.axis?[.26,.38,.36]:[.13,.24,.24]);
+    strips.forEach((p,b)=>drawGL(p,1,gl.TRIANGLE_STRIP,rgbs[b]));
+  }else if(ctx2d){
+    ctx2d.setTransform(ratio,0,0,ratio,0,0);ctx2d.clearRect(0,0,width,height);
+    lines.forEach(line=>draw2D(line.p,line.axis?"#425f5c":"#213e3c",1));
+    paths.forEach((p,b)=>draw2D(p,colors[b],1.5));
+  }
+  paths.forEach((path,b)=>{
+    const sample=phase*result.count,i=Math.min(result.count-1,Math.floor(sample)),f=sample-i;
+    const point=new Float32Array([0,0,phase]);
+    for(let axis=0;axis<2;axis++)point[axis]=(1-f)*path[3*i+axis]+f*path[3*i+3+axis];
+    const x=width/2+point[0]*scale,y=height/2-point[1]*scale,diameter=9+5*Math.sqrt(data.masses[b]);
+    if(gl)drawGL(point,2,gl.POINTS,rgbs[b],diameter);
+    else if(ctx2d){ctx2d.fillStyle=colors[b];ctx2d.beginPath();ctx2d.arc(x,y,diameter/2,0,2*Math.PI);ctx2d.fill();}
+    bodyLabels[b].style.transform="translate("+Math.round(x+8)+"px,"+Math.round(y-16)+"px)";
+  });
+  byId("phase").value=Math.round(phase*10000);byId("clock").textContent=phase.toFixed(3)+" T";
+}
+function animate(t){
+  if(last && playing && result){phase=(phase+Math.min((t-last)/1000,.1)*Number(byId("speed").value)/18)%1;dirty=true;}
+  if(dirty){draw();dirty=false;}
+  last=t;requestAnimationFrame(animate);
+}
+function playback(value){
+  playing=value;const word=playing?"Pause":"Play";byId("play").textContent=word;byId("play").setAttribute("aria-label",word+" playback");
+}
+function save(content,type,filename){
+  const a=document.createElement("a"),url=URL.createObjectURL(new Blob([content],{type}));
+  a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
+}
+const exp=x=>x.toExponential(2).replace("e-","e−");
+function showRun(r){
+  byId("position").textContent=exp(r.position);byId("velocity").textContent=exp(r.velocity);
+  byId("distance").textContent=r.pair.split("").join("–")+"  "+r.distance.toFixed(6);
+  byId("drift").textContent=exp(r.maxDrift);byId("modes").textContent=r.modes.length+" / 4";
+  const passed=r.position<1e-6&&r.velocity<1e-6&&r.relativeClosure<1e-6&&r.maxDrift<1e-7&&r.symplecticError<1e-7&&r.distance>.3589&&r.modes.length===4;
+  const el=byId("status");el.textContent=passed?"Passed":"Review";el.dataset.kind=passed?"ok":"warn";
+  byId("runinfo").textContent="RK4 · "+r.steps.toLocaleString("en-US")+" steps · one full inertial period";
+  byId("spectrum").replaceChildren();
+  r.modes.forEach((m,i)=>{
+    const tr=document.createElement("tr");
+    for(const text of [String(i+1),m.index.toFixed(7),m.real.toFixed(7)+" ± "+m.imag.toFixed(7)+"i"]){
+      const td=document.createElement("td");td.textContent=text;tr.append(td);
+    }byId("spectrum").append(tr);
+  });
+  byId("defect").textContent="Symplectic defect "+exp(r.symplecticError)+" · relative return error "+exp(r.relativeClosure);
+}
+function verify(){
+  if(activeWorker)activeWorker.terminate();
+  const n=Number(byId("resolution").value), status=byId("status"), button=byId("verify");
+  button.disabled=true;status.textContent="Integrating";delete status.dataset.kind;
+  const url=URL.createObjectURL(new Blob([byId("solver").textContent],{type:"text/javascript"}));
+  function finish(){if(activeWorker)activeWorker.terminate();activeWorker=null;URL.revokeObjectURL(url);button.disabled=false;}
+  function fail(message){finish();status.textContent="Run failed";status.dataset.kind="warn";byId("runinfo").textContent=message;}
+  try{
+    activeWorker=new Worker(url);
+    activeWorker.onmessage=({data:r})=>{
+      if(r.error){fail(r.error);return;}
+      finish();result=r;makePaths();showRun(r);
+    };
+    activeWorker.onerror=e=>fail(e.message||"Worker unavailable. Open the downloaded HTML in a browser with local workers enabled.");
+    activeWorker.postMessage({data,n});
+  }catch(e){fail(e.message);}
+}
+
+data.bodies.forEach((b,i)=>{
+  const dot='<span class="swatch" style="background:'+colors[i]+'"></span>';
+  byId("legend").insertAdjacentHTML("beforeend","<span>"+dot+b.label+" · "+b.mass.toFixed(1)+"</span>");
+  byId("bodies").insertAdjacentHTML("beforeend","<tr><td>"+dot+b.label+"</td><td>"+b.mass.toFixed(1)+"</td>"+
+    [b.x,b.y,b.vx,b.vy].map(k=>"<td>"+(k===0?"0":k.toFixed(8))+"</td>").join("")+"</tr>");
+});
+const tabs=[...document.querySelectorAll('[role="tab"]')];
+function activate(tab){
+  tabs.forEach(item=>{
+    const selected=item===tab;item.setAttribute("aria-selected",selected);item.tabIndex=selected?0:-1;
+    byId(item.getAttribute("aria-controls")).hidden=!selected;
+  });
+}
+tabs.forEach((tab,i)=>{
+  tab.onclick=()=>activate(tab);
+  tab.onkeydown=e=>{
+    const key=e.key;let next;
+    if(key==="ArrowRight")next=(i+1)%3;else if(key==="ArrowLeft")next=(i+2)%3;else if(key==="Home")next=0;else if(key==="End")next=2;else return;
+    e.preventDefault();activate(tabs[next]);tabs[next].focus();
+  };
+});
+byId("download").onclick=()=>save(byId("data").textContent,"application/json","orbit.json");
+byId("get-proof").onclick=()=>save(byId("certificate").textContent,"text/x-python","certify.py");
+byId("play").onclick=()=>playback(!playing);
+byId("phase").oninput=()=>{playback(false);phase=Number(byId("phase").value)/10000;dirty=true;};
+byId("frame").onchange=makePaths;byId("verify").onclick=verify;
+byId("resolution").onchange=()=>{byId("runinfo").textContent="Selected "+Number(byId("resolution").value).toLocaleString("en-US")+" steps. Run verification to update the readings.";};
+setupRenderer();activate(tabs[0]);playback(playing);fit();new ResizeObserver(fit).observe(stage);
+requestAnimationFrame(animate);verify();
+</script></body></html>

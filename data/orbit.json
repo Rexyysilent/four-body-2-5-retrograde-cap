@@ -1,0 +1,194 @@
+{
+  "name": "Retrograde double binary",
+  "model": "Planar Newtonian point masses, G = 1, inertial center-of-mass frame",
+  "masses": [
+    1.0,
+    0.2,
+    1.3,
+    0.1
+  ],
+  "labels": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "period_exact": "2*pi",
+  "period": 6.283185307179586,
+  "bodies": [
+    {
+      "label": "A",
+      "mass": 1.0,
+      "x": -0.8489694159959238,
+      "y": 0.0,
+      "vx": 0.0,
+      "vy": -0.49559842047558383
+    },
+    {
+      "label": "B",
+      "mass": 0.2,
+      "x": -0.24180106917665525,
+      "y": 0.0,
+      "vx": 0.0,
+      "vy": -2.0341594153258256
+    },
+    {
+      "label": "C",
+      "mass": 1.3,
+      "x": 0.6136903545395562,
+      "y": 0.0,
+      "vx": 0.0,
+      "vy": 0.7821027124709179
+    },
+    {
+      "label": "D",
+      "mass": 0.1,
+      "x": 0.9953216892983173,
+      "y": 0.0,
+      "vx": 0.0,
+      "vy": -1.143032226714444
+    }
+  ],
+  "shooting_coordinates": [
+    "x_B-x_A",
+    "x_D-x_C",
+    "x_C-x_A",
+    "vy_B-vy_A",
+    "vy_D-vy_C",
+    "vy_C-vy_A"
+  ],
+  "shooting_center": [
+    "0.60716834681926852050810283661258578308",
+    "0.38163133475876106285480503692748020938",
+    "1.4626597705354800190934163744437742977",
+    "-1.5385609948502416776515018931743888753",
+    "-1.9251349391853619048532718643703623899",
+    "1.2777011329465017335896025016230125388"
+  ],
+  "certified_coordinate_radius": "1e-24",
+  "strict_pair_clearance_lower_bound": 0.3589,
+  "full_period_pair_minima": [
+    {
+      "pair": "AB",
+      "distance": 0.6071683468192686,
+      "one_time": 0.0
+    },
+    {
+      "pair": "AC",
+      "distance": 1.2506758716027098,
+      "one_time": 3.1415926535897927
+    },
+    {
+      "pair": "AD",
+      "distance": 1.0314223040739854,
+      "one_time": 5.727859309278514
+    },
+    {
+      "pair": "BC",
+      "distance": 0.8554914237162109,
+      "one_time": 2.0943951023931953
+    },
+    {
+      "pair": "BD",
+      "distance": 0.9902629056840809,
+      "one_time": 1.7358452754570695
+    },
+    {
+      "pair": "CD",
+      "distance": 0.3728633006443171,
+      "one_time": 5.75562310656009
+    }
+  ],
+  "initial_energy": -0.9336289137634228,
+  "initial_angular_momentum": 1.0293113673917977,
+  "winding_per_period": {
+    "AB": -1.9999999999999958,
+    "CD": -5.0000000000000115,
+    "binary_centers": 0.9999999999999997
+  },
+  "dop853_runs": [
+    {
+      "rtol": 2e-12,
+      "atol": 6.666666666666667e-14,
+      "position_closure": 6.795218023792356e-13,
+      "velocity_closure": 3.342069868797399e-12,
+      "nontrivial_multipliers_upper_half_plane": [
+        [
+          0.9897625775674099,
+          0.14272364922126834
+        ],
+        [
+          0.9604266196333018,
+          0.2785331367934914
+        ],
+        [
+          0.9052105271065825,
+          0.42496341204939214
+        ],
+        [
+          0.8835885895122412,
+          0.46826403287443974
+        ]
+      ],
+      "max_radial_error": 1.7380874517414213e-11
+    },
+    {
+      "rtol": 2.3e-14,
+      "atol": 7.666666666666667e-16,
+      "position_closure": 2.58635691224228e-14,
+      "velocity_closure": 1.268531835156629e-13,
+      "nontrivial_multipliers_upper_half_plane": [
+        [
+          0.9897625775674992,
+          0.14272364922124284
+        ],
+        [
+          0.9604266196396163,
+          0.27853313678532726
+        ],
+        [
+          0.9052105271402628,
+          0.42496341202432014
+        ],
+        [
+          0.8835885895122739,
+          0.4682640328743003
+        ]
+      ],
+      "max_radial_error": 2.4522606167920458e-12
+    }
+  ],
+  "stability_convention": "Eight-dimensional planar transverse quotient at fixed energy and angular momentum, with center-of-mass, rotation and time symmetries removed.",
+  "certificate": {
+    "software": "python-flint 0.9.0 / Arb",
+    "precision_bits": 192,
+    "order": 32,
+    "steps_per_pi_over_3": 128,
+    "outer_winding": 1,
+    "inner_windings": {
+      "AB": -2,
+      "CD": -5
+    },
+    "primitive_period": "2*pi",
+    "preconditioned_residual_upper_bound": 1.59e-26,
+    "contraction_norm_upper_bound": 5.18e-17,
+    "one_third_stability_index_intervals": [
+      [
+        -1.26697,
+        -1.26694
+      ],
+      [
+        -1.15832,
+        -1.15829
+      ],
+      [
+        -0.91622,
+        -0.91619
+      ],
+      [
+        1.97862,
+        1.97865
+      ]
+    ]
+  }
+}

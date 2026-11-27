@@ -1,0 +1,155 @@
+{
+  "checked_on": "2026-11-27",
+  "finding": "No exact published or catalogued match located in the named sources. Four-distinct-mass double-retrograde examples were published by 2012. Priority for the specific example and the winding class remains open.",
+  "target": {
+    "model": "Planar Newtonian point masses, G = 1, inertial center-of-mass frame",
+    "paired_mass_ratios": [
+      [
+        10,
+        2
+      ],
+      [
+        13,
+        1
+      ]
+    ],
+    "sorted_mass_ratios": [
+      1,
+      2,
+      10,
+      13
+    ],
+    "inertial_winding": {
+      "AB": -2,
+      "CD": -5,
+      "AB_to_CD_barycenters": 1
+    },
+    "one_third_period_in_mean_rotating_frame": {
+      "AB": -1,
+      "CD": -2,
+      "barycenters": 0
+    },
+    "comparison": "Sorting normalized masses removes relabeling and common mass scaling. Once masses match, identify each binary by its two component masses. Reflection or time reversal changes all winding signs together. Equal masses and windings alone are insufficient for a trajectory match; compare the normalized state up to Euclidean symmetry, phase and Newtonian similarity, or compare verified orbit enclosures."
+  },
+  "catalog_checks": [
+    {
+      "catalog": "Gabriel Fougeron, choreo_gallery",
+      "url": "https://github.com/gabrielfougeron/choreo_gallery/tree/3d672d3c1b8b8ca845d39e47516f175316bc6c7a",
+      "commit": "3d672d3c1b8b8ca845d39e47516f175316bc6c7a",
+      "method": "Read nbody and mass from every JSON orbit descriptor. Compare sorted masses divided by their minimum.",
+      "json_descriptors": 650,
+      "four_body_descriptors": 10,
+      "four_body_mass_patterns": {
+        "1:1:1:1": 10
+      },
+      "target_mass_matches": 0
+    },
+    {
+      "catalog": "Robert Vanderbei, Periodic Planar Solutions to the n-Body Problem",
+      "url": "https://vanderbei.princeton.edu/nBody_animations/New.html",
+      "html_sha256": "1f4077bd3ddee147e05ab245c7b35bab8939a1cb2ca2a34bbea7fc802ba8e6e4",
+      "method": "Inspect fixed four-body branches in setInits, counting the fixed Test branch and omitting random generators. Default masses are unity, overridden by branch assignments.",
+      "fixed_four_body_branches": 22,
+      "branches_with_four_distinct_masses": 1,
+      "sole_four_distinct_mass_vector": [
+        2,
+        0.5,
+        1.5,
+        1
+      ],
+      "target_mass_matches": 0
+    }
+  ],
+  "closest_primary_source": {
+    "citation": "K.-C. Chen, T. Ouyang and Z. Xia (2012), Action-Minimizing Periodic and Quasi-Periodic Solutions in the n-body Problem, Math. Res. Lett. 19, 483-497. Figure 5, p. 495.",
+    "url": "https://doi.org/10.4310/MRL.2012.v19.n2.a19",
+    "pdf": "https://intlpress.com/api/bgcloud-front/resource/pdf/volume/1806604154283913217-1806604154283913217-7eb3aa32106dcbd77db346824873a2c9.pdf",
+    "pdf_sha256": "84a643ac8e686ea3c382c3a9eafb16ddfc88be256f7bff0540163985ed12f5e7",
+    "method": "Use the printed x and vy with y=vx=0. Integrate the full Newtonian equations with DOP853 over the paper's relative period 1 (rtol 1e-12, atol 1e-14, 2001 output nodes). Unwrap the inertial arguments of q2-q1, q4-q3, and the vector between their mass centers. Multiply angle changes by (2*pi/phi)/(2*pi) to estimate full-period winding. These are numerical reconstructions of printed states, not integer certificates. The mass exclusion is exact.",
+    "panels": [
+      {
+        "position": "upper left",
+        "m": [
+          1,
+          7,
+          0.7,
+          10
+        ],
+        "phi": "pi",
+        "estimated_windings": [
+          -1.0007,
+          0.9889,
+          0.9999
+        ]
+      },
+      {
+        "position": "upper right",
+        "m": [
+          7,
+          1,
+          0.7,
+          10
+        ],
+        "phi": "pi/2",
+        "estimated_windings": [
+          -2.9714,
+          -2.9749,
+          1.0095
+        ]
+      },
+      {
+        "position": "lower left",
+        "m": [
+          1,
+          5,
+          8,
+          2
+        ],
+        "phi": "pi",
+        "estimated_windings": [
+          -0.9787,
+          -0.9799,
+          1.0035
+        ]
+      },
+      {
+        "position": "lower right",
+        "m": [
+          1,
+          5,
+          8,
+          2
+        ],
+        "phi": "pi/2",
+        "estimated_windings": [
+          -3.0179,
+          -2.9814,
+          0.9997
+        ]
+      }
+    ]
+  },
+  "additional_sources": [
+    {
+      "citation": "R. A. Broucke (2004), Classification of Periodic Orbits in the Four- and Five-Body Problems.",
+      "url": "https://doi.org/10.1196/annals.1311.023",
+      "comparison": "Classifies double binaries. The described double-binary choreography sequence has one common odd integer q from 5 to 97. The public abstract does not identify our asymmetric pair."
+    },
+    {
+      "citation": "O. Perdomo (2026), Computing Families of Periodic Solutions of the 4- and 6-Body Problems Using an Adaptive Gradient-Free Stochastic Method, sections 1 and 4.1.",
+      "url": "https://arxiv.org/html/2604.05653v2",
+      "comparison": "The two opposite pairs in the four-body configuration impose repeated masses."
+    },
+    {
+      "citation": "Z. Meng (2026), Linear Stability of Double-Double Orbits in the Equal-Mass Four-Body Problem via Index Theory.",
+      "url": "https://arxiv.org/abs/2610.29620",
+      "comparison": "The stability results treat four equal masses."
+    },
+    {
+      "citation": "Braids of the N-body problem II: carousel solutions by cabling central configurations, Theorems 3.8 and 3.9.",
+      "url": "https://arxiv.org/abs/2106.02071",
+      "comparison": "The multi-cluster theorem excludes Newtonian gravity. Its gravitational extension splits a single central body under additional symmetries."
+    }
+  ],
+  "coverage_limit": "The search covers identified public records, papers, and two reproducibly counted galleries. An omitted table, privately computed orbit, unindexed record, or unlisted point on a previously studied family could bear on priority."
+}

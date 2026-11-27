@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "Please cite the version of this computational artifact that you verified."
+type: software
+title: "A certified 2:5 retrograde double binary in the planar Newtonian four-body problem"
+authors:
+  - name: "Rexyysilent"
+repository-code: "https://github.com/Rexyysilent/four-body-2-5-retrograde-cap"
+url: "https://rexyysilent.github.io/four-body-2-5-retrograde-cap/"
+version: "1.0.0"
+date-released: "2026-11-27"
+license: ["Apache-2.0", "CC-BY-4.0"]
+keywords: ["four-body problem", "periodic orbit", "interval arithmetic", "Floquet stability"]
